@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet href="https://andrejorsula.github.io/feed_style.xsl" type="text/xsl"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><script src="https://andrejorsula.github.io/js/xslt-polyfill.min.js" xmlns="http://www.w3.org/1999/xhtml"></script>
+    <site:metadata xmlns:site="urn:custom:metadata">
+        <site:base_url>https://andrejorsula.github.io</site:base_url>
+        <site:separator>
+            •
+        </site:separator>
+        <site:about_feeds>
+            Add this URL to a feed reader. About Feeds.
+        </site:about_feeds>
+        <site:visit_the_site>
+            Visit website
+        </site:visit_the_site>
+        <site:recent_posts>
+            Recent posts
+        </site:recent_posts>
+        <site:last_updated_on>
+            Updated $DATE
+        </site:last_updated_on>
+        <site:default_theme>dark</site:default_theme>
+        <site:post_listing_date>date</site:post_listing_date>
+        <site:current_section>Reinforcement learning</site:current_section>
+        <site:skin_url>https://andrejorsula.github.io/skins/pastel_ocean.css?h=cc193b25ef80832a376d</site:skin_url>
+    </site:metadata><title>Andrej Orsula • Reinforcement learning</title>
+        <subtitle>Space robotics researcher working on robot learning and simulation.</subtitle>
+    <link href="https://andrejorsula.github.io/tags/rl/atom.xml" rel="self" type="application/atom+xml"/>
+    <link href="https://andrejorsula.github.io/tags/rl/" rel="alternate" type="text/html"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    
+    
+    
+    
+    <updated>2026-12-07T00:00:00+00:00</updated><id>https://andrejorsula.github.io/tags/rl/atom.xml</id>
+</feed>

@@ -1,0 +1,13 @@
+{
+  "contract_version": 1,
+  "files": {
+    "theme.js": {
+      "bytes": 3858,
+      "sha256": "f4fbec7f0ac721f498451ed395ae8d8d553711e0731e99313b750146879bbc3f"
+    },
+    "tokens.css": {
+      "bytes": 4639,
+      "sha256": "ce241c3377d7c6803a9489c1c2b035af7e855caabfdb69a70b0d5bae2688d5d2"
+    }
+  }
+}

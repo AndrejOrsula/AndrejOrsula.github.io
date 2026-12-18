@@ -1,0 +1,37 @@
+/*
+  Intentional full override of the pinned theme static/no_js.css at revision
+  606f4b28aef052e8a716fe947c0166913731e339, loaded inside <noscript> by
+  templates/partials/header.html. Keeps the theme rule that hides
+  JavaScript-only controls (including the mobile menu toggle) and, at the
+  collapsible-menu breakpoint of sass/style.scss, shows the navigation links
+  as a wrapped row below the title instead of the closed dropdown. The
+  `!important` lets it win over component display rules (demo and 3D viewer
+  controls), and the asset explorer lists every GLB download, which the
+  viewer script otherwise narrows to the current selection.
+*/
+.js{display:none !important}
+.asset-explorer .asset-actions .asset-download[hidden]{display:inline !important}
+
+@media (max-width: 62.5em) {
+    .navbar { flex-wrap: wrap !important; }
+    .navbar > .nav-navs {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        border: 0;
+        box-shadow: none;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        pointer-events: auto;
+    }
+    .navbar > .nav-navs ul {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem !important;
+    }
+}
