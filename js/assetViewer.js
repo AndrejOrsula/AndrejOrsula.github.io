@@ -370,6 +370,7 @@
         });
         var link = this.current();
         this.downloads.forEach(function (item) { item.hidden = item !== link; });
+        if (link) this.canvas.setAttribute("aria-label", link.dataset.label);
     };
 
     Viewer.prototype.bind = function () {
@@ -469,7 +470,6 @@
         this.pendingReset = false;
         this.gl = null;
         this.scene = null;
-        this.root.removeAttribute("aria-busy");
         this.root.classList.remove("asset-active");
         this.canvas.hidden = true;
         this.start.hidden = false;
@@ -556,7 +556,6 @@
         if (this.request) this.request.abort();
         var label = link.dataset.label;
         this.setStatus("Loading " + label + "…", false);
-        this.root.setAttribute("aria-busy", "true");
         var cached = this.cache.get(link.getAttribute("href"));
         var pending;
         if (cached) {
@@ -583,14 +582,12 @@
                 if (self.pendingReset || !self.view) self.resetView();
                 else self.view.distance = Math.min(Math.max(self.view.distance, scene.radius * 0.8), scene.radius * 8);
                 self.pendingReset = false;
-                self.root.removeAttribute("aria-busy");
                 self.setStatus(label + ": " + scene.vertices.toLocaleString("en") + " vertices, " +
                     scene.triangles.toLocaleString("en") + " triangles.", false);
                 self.draw();
             });
         }).catch(function (error) {
             if (generation !== self.generation || (error && error.name === "AbortError")) return;
-            self.root.removeAttribute("aria-busy");
             self.setStatus("Could not load " + label + ": " + error.message + ". Select it to retry, or download the GLB file.", true);
         });
     };

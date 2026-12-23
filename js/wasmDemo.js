@@ -29,6 +29,8 @@
         return record;
     }
 
+    // Never mark the demo aria-busy meanwhile: NVDA then stays silent about the
+    // status inside it, "Loading interactive demo…" included.
     function setStatus(container, message, visible, isError) {
         var status = container.querySelector(".wasm-status");
         if (!status) return;
@@ -95,7 +97,6 @@
         cancelPending(container);
         replaceFrame(container);
         container.dataset.wasmState = "error";
-        container.removeAttribute("aria-busy");
         container.classList.remove("wasm-loaded");
         container.classList.add("wasm-error");
         setFrameVisibility(container, false);
@@ -159,7 +160,6 @@
         if (generation !== undefined && generation !== record.generation) return;
         if (container.dataset.wasmState !== "loading") return;
         container.dataset.wasmState = "loaded";
-        container.removeAttribute("aria-busy");
         container.classList.remove("wasm-error");
         container.classList.add("wasm-loaded");
         setFrameVisibility(container, true);
@@ -279,7 +279,6 @@
         record.focusRevision = focusRevision;
         record.hinted = false;
         container.dataset.wasmState = "loading";
-        container.setAttribute("aria-busy", "true");
         container.classList.remove("wasm-error");
         container.classList.add("wasm-loaded");
         setFrameVisibility(container, true);
@@ -300,7 +299,6 @@
         if (!frame) return;
         record.frame = frame;
         container.dataset.wasmState = "idle";
-        container.removeAttribute("aria-busy");
         container.classList.remove("wasm-loaded", "wasm-error");
         setFrameVisibility(container, false);
         setOverlay(container, true, "idle");
@@ -448,7 +446,6 @@
         if (container.hasAttribute("data-wasm-autoplay") && source) {
             container.dataset.wasmState = "loading";
             container.classList.add("wasm-loaded");
-            if (container.dataset.demoKind === "project") container.setAttribute("aria-busy", "true");
             setFrameVisibility(container, true);
             setFrameSource(record, frame, themedSource(container, source));
             if (frame.getAttribute("loading") === "lazy") {

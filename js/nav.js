@@ -84,6 +84,14 @@
     }
 }());
 
+// Scrolling is smooth from here on (sass/style.scss): the jump to the fragment
+// that the page opened with is over.
+window.addEventListener("load", function () {
+    setTimeout(function () {
+        document.documentElement.classList.add("is-loaded");
+    }, 0);
+});
+
 // A full-page demo that another repository publishes may still pick its scheme
 // from the system, but every demo honors a #light or #dark fragment (demo kit
 // v1), so a link marked data-demo-theme carries the page's scheme as one when
