@@ -66,8 +66,11 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
             display: block;
             touch-action: none;
         }
+        /* Set while no control needs a vertical swipe: it scrolls the page
+           instead, and one that starts sideways still turns the asteroid. */
+        canvas[data-swipes-scroll] { touch-action: pan-y; }
         /* Visually hidden; screen readers and the browser checks read them. */
-        #asteroid_status, #asteroid_notices {
+        #asteroid_status, #asteroid_notices, #egui_control {
             position: absolute;
             width: 1px;
             height: 1px;
@@ -85,10 +88,12 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
             font: 16px/1.4 sans-serif;
         }
     </style>
-<link rel="modulepreload" href="/demos/asteroid/asteroid.js" crossorigin="anonymous" integrity="sha384-o3qID4wd1T09jINsLGyMMyEDJO1yfJoSAoZzy+M1vibUdSaHMBVNAkfWtzoN0pCy"><link rel="preload" href="/demos/asteroid/asteroid_bg.wasm" crossorigin="anonymous" integrity="sha384-4TtsRiStug/awGIwk9b8DVlg15GiHCRvh9TqiSpcEk9yGCbJ+vKXh7kLkE3fQFP+" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/demos/asteroid/asteroid.js" crossorigin="anonymous" integrity="sha384-l8+H3I/Tx1JmbatIsyrGJu2RN4/ohsmakKJYDMNGK/KJVs9Bkm5AWTpo68dTZ1Fy"><link rel="preload" href="/demos/asteroid/asteroid_bg.wasm" crossorigin="anonymous" integrity="sha384-9ZS1Zfdn7muQqk0DP8gmgQJRLq+RLCAEJ8RjOfvHANZtNrWyqBE1W/K5Dk/YTbbp" as="fetch" type="application/wasm"></head>
 <body>
     <canvas id="egui_canvas" role="application" aria-label="Asteroid generator: recipe controls and a 3D view"></canvas>
     <output id="asteroid_status" aria-live="polite"></output>
+    <!-- The control that has keyboard focus. -->
+    <output id="egui_control" aria-live="polite"></output>
     <!-- The failures the controls panel shows, such as a refused download. -->
     <div id="asteroid_notices" role="alert"></div>
     <noscript><p id="egui_noscript">Turn on JavaScript and reload to use the asteroid generator.</p></noscript>

@@ -38,6 +38,12 @@
         if (isOpen() && !nav.contains(e.target) && !inSearchModal(e.target)) setOpen(false, false);
     });
 
+    // Browsers may restore the page as it was left; Back should not return to
+    // an open menu, which a search result opened from it leaves behind.
+    window.addEventListener("pagehide", function () {
+        setOpen(false, false);
+    });
+
     nav.addEventListener("focusout", function (e) {
         var next = e.relatedTarget;
         if (isOpen() && next && !nav.contains(next) && !inSearchModal(next)) setOpen(false, false);

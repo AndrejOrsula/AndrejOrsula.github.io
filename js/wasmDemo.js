@@ -251,6 +251,12 @@
         }, function (error) {
             if (generation !== record.generation || container.dataset.wasmState !== "loading" ||
                 (error && error.name === "AbortError")) return;
+            // Without a connection the frame would show the browser's own
+            // error page until the watchdog gave up on it.
+            if (window.navigator.onLine === false) {
+                showError(container, "You are offline.", generation);
+                return;
+            }
             setFrameSource(record, frame, themedSource(container, source));
         });
     }

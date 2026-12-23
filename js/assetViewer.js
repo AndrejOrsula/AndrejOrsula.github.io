@@ -374,20 +374,25 @@
 
     Viewer.prototype.bind = function () {
         var self = this;
-        this.start.addEventListener("click", function () { self.activate(); });
+        this.start.addEventListener("click", function () {
+            self.activate();
+            // The button is gone, so focus moves on to the view.
+            if (self.gl) self.canvas.focus({ preventScroll: true });
+        });
         this.models.forEach(function (button) {
             button.addEventListener("click", function () {
                 self.model = button.dataset.assetModel;
                 self.variant = 0;
                 self.sync();
-                if (self.gl) self.load(true);
+                // The poster shows every model, so a choice opens the view.
+                if (self.gl) self.load(true); else self.activate();
             });
         });
         this.variants.forEach(function (button) {
             button.addEventListener("click", function () {
                 self.variant = Number(button.dataset.assetVariant);
                 self.sync();
-                if (self.gl) self.load(false);
+                if (self.gl) self.load(false); else self.activate();
             });
         });
         this.reset.addEventListener("click", function () {
@@ -454,7 +459,6 @@
         this.start.hidden = true;
         this.canvas.hidden = false;
         this.reset.disabled = false;
-        this.canvas.focus({ preventScroll: true });
         this.load(true);
     };
 

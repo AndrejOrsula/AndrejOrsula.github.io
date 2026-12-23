@@ -14,6 +14,9 @@
 
 @media (max-width: 62.5em) {
     .navbar { flex-wrap: wrap !important; }
+    /* The title takes its own row, with no menu button to leave room for. */
+    .navbar > .nav-title { flex: 1 0 100%; }
+    .navbar > .nav-title > .home-title { margin: 0; }
     .navbar > .nav-navs {
         position: static;
         width: 100%;
