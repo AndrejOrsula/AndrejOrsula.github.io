@@ -40,23 +40,16 @@
         status.setAttribute("role", isError ? "alert" : "status");
     }
 
-    // `mode` is "retry", "idle" or empty (visibility only). The button is named
-    // by its visible text; a project overlay's aria-label only appends the demo
-    // title after that text, so the visible label stays part of the name.
-    function setOverlay(container, visible, mode) {
+    // The page shows the start button until the demo starts; the loader shows it
+    // again only for a retry. The button is named by its visible text.
+    function setOverlay(container, visible) {
         var overlay = container.querySelector(".wasm-overlay");
         if (!overlay) return;
         overlay.hidden = !visible;
         overlay.style.display = visible ? "" : "none";
-        if (!mode) return;
-        var text = mode === "retry" ? "Try again" : "Run demo";
+        if (!visible) return;
         var buttonLabel = overlay.querySelector(".wasm-btn");
-        if (buttonLabel) buttonLabel.textContent = text;
-        if (overlay.hasAttribute("aria-label")) {
-            var frame = container.querySelector(".wasm-iframe");
-            var demoTitle = frame ? frame.getAttribute("title") : "";
-            overlay.setAttribute("aria-label", demoTitle ? text + ": " + demoTitle : text);
-        }
+        if (buttonLabel) buttonLabel.textContent = "Try again";
     }
 
     function clearWatchdogs(record) {
@@ -90,9 +83,8 @@
         if (generation !== undefined && generation !== record.generation) return;
         var wasLoading = container.dataset.wasmState === "loading";
         // Read before the frame is replaced, which drops focus held inside it.
-        // Only the frame and the Close button go; the full-page link stays.
         var active = document.activeElement;
-        var hadFocus = !!active && container.contains(active) && active.matches(".wasm-iframe, .wasm-unload");
+        var hadFocus = !!active && active === container.querySelector(".wasm-iframe");
         var detail = message || "The demo is unavailable.";
         cancelPending(container);
         replaceFrame(container);
@@ -101,9 +93,7 @@
         container.classList.add("wasm-error");
         setFrameVisibility(container, false);
         setStatus(container, detail, true, true);
-        setOverlay(container, true, "retry");
-        var unload = container.querySelector(".wasm-unload");
-        if (unload) unload.hidden = true;
+        setOverlay(container, true);
         var overlay = container.querySelector(".wasm-overlay");
         // Startup keeps a keyboard activation's intent; a failure moves focus
         // from what it takes away, as from an autoplay demo that no click
@@ -155,6 +145,15 @@
         observer.observe(container);
     }
 
+    // eframe takes keys only while its canvas has focus. Focusing the frame
+    // alone leaves focus on its document's body, where typing does nothing.
+    function focusDemo(frame) {
+        frame.focus();
+        var canvas = null;
+        try { canvas = frame.contentDocument.querySelector("canvas"); } catch (_) { return; }
+        if (canvas) canvas.focus();
+    }
+
     function markLoaded(container, generation) {
         var record = getRecord(container);
         if (generation !== undefined && generation !== record.generation) return;
@@ -164,15 +163,13 @@
         container.classList.add("wasm-loaded");
         setFrameVisibility(container, true);
         setStatus(container, "", false, false);
-        setOverlay(container, false, "");
-        var unload = container.querySelector(".wasm-unload");
-        if (unload) unload.hidden = false;
+        setOverlay(container, false);
         clearWatchdogs(record);
         if (record.abort) record.abort.abort();
         record.abort = null;
         if (record.focusIntent && record.focusRevision === focusRevision) {
             var frame = container.querySelector(".wasm-iframe");
-            if (frame) frame.focus();
+            if (frame) focusDemo(frame);
         }
         record.focusIntent = false;
     }
@@ -209,18 +206,17 @@
         return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
 
-    function themedSource(container, source) {
-        return container.dataset.demoKind === "project" ? source : source.split("#")[0] + "#" + pageTheme();
+    function themedSource(source) {
+        return source.split("#")[0] + "#" + pageTheme();
     }
 
     function syncThemes() {
         containers.forEach(function (container) {
-            if (container.dataset.demoKind === "project") return;
             var frame = container.querySelector(".wasm-iframe");
             var current;
             try { current = frame && frame.contentWindow.location.href; } catch (_) { return; }
             if (!current || current === "about:blank") return;
-            var themed = themedSource(container, current);
+            var themed = themedSource(current);
             // A fragment-only navigation: the demo keeps running and no
             // history entry is added.
             if (themed !== current) frame.contentWindow.location.replace(themed);
@@ -237,7 +233,7 @@
         var frame = container.querySelector(".wasm-iframe");
         if (!frame || generation !== record.generation) return;
         if (!window.fetch) {
-            setFrameSource(record, frame, themedSource(container, source));
+            setFrameSource(record, frame, themedSource(source));
             return;
         }
 
@@ -247,7 +243,7 @@
         if (abort) options.signal = abort.signal;
         window.fetch(source, options).then(function (response) {
             if (generation !== record.generation || container.dataset.wasmState !== "loading") return;
-            if (!failHttp(container, generation, response)) setFrameSource(record, frame, themedSource(container, source));
+            if (!failHttp(container, generation, response)) setFrameSource(record, frame, themedSource(source));
         }, function (error) {
             if (generation !== record.generation || container.dataset.wasmState !== "loading" ||
                 (error && error.name === "AbortError")) return;
@@ -257,7 +253,7 @@
                 showError(container, "You are offline.", generation);
                 return;
             }
-            setFrameSource(record, frame, themedSource(container, source));
+            setFrameSource(record, frame, themedSource(source));
         });
     }
 
@@ -283,30 +279,10 @@
         container.classList.add("wasm-loaded");
         setFrameVisibility(container, true);
         setStatus(container, "Loading interactive demo…", true, false);
-        setOverlay(container, false, "");
-        var unload = container.querySelector(".wasm-unload");
-        if (unload) unload.hidden = false;
+        setOverlay(container, false);
 
         startWatchdog(container, record, "navigation");
         navigate(container, source, generation);
-    }
-
-    function unload(container) {
-        var record = cancelPending(container);
-        record.focusIntent = false;
-        var wasActive = container.dataset.wasmState === "loading" || container.dataset.wasmState === "loaded";
-        var frame = replaceFrame(container);
-        if (!frame) return;
-        record.frame = frame;
-        container.dataset.wasmState = "idle";
-        container.classList.remove("wasm-loaded", "wasm-error");
-        setFrameVisibility(container, false);
-        setOverlay(container, true, "idle");
-        setStatus(container, wasActive ? "Demo closed." : "", wasActive, false);
-        var overlay = container.querySelector(".wasm-overlay");
-        if (overlay) overlay.focus();
-        var unloadButton = container.querySelector(".wasm-unload");
-        if (unloadButton) unloadButton.hidden = true;
     }
 
     // eframe keeps Tab for moving between its own widgets (Chromium and WebKit
@@ -435,8 +411,6 @@
                 }
             });
         }
-        var unloadButton = container.querySelector(".wasm-unload");
-        if (unloadButton) unloadButton.addEventListener("click", function () { unload(container); });
 
         // An autoplay demo starts here, not from `src` in the markup: this
         // script is deferred, so a frame the parser had started could report
@@ -447,7 +421,7 @@
             container.dataset.wasmState = "loading";
             container.classList.add("wasm-loaded");
             setFrameVisibility(container, true);
-            setFrameSource(record, frame, themedSource(container, source));
+            setFrameSource(record, frame, themedSource(source));
             if (frame.getAttribute("loading") === "lazy") {
                 deferUntilVisible(container, record);
             } else {
@@ -479,7 +453,7 @@
             var expectedOrigin;
             try { expectedOrigin = new URL(source, window.location.href).origin; } catch (_) { return; }
             if (event.origin !== expectedOrigin) return;
-            // Message protocol 1, shared by every demo, embedded or project.
+            // Message protocol 1, shared by every demo.
             if (data.protocol !== 1 || typeof data.id !== "string" || data.id !== container.getAttribute("data-demo-id")) return;
             if (data.type === "wasm-demo-ready") {
                 if (typeof data.build !== "string" || data.build.trim().length === 0) return;

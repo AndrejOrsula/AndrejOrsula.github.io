@@ -7,9 +7,11 @@
   as a wrapped row below the title instead of the closed dropdown. The
   `!important` lets it win over component display rules (demo and 3D viewer
   controls), and the asset explorer lists every GLB download, which the
-  viewer script otherwise narrows to the current selection.
+  viewer script otherwise narrows to the current selection. A demo says in place
+  of its button why it cannot run: text on the page would enter the search index.
 */
 .js{display:none !important}
+.wasm-container::after{content:"This demo needs JavaScript.";grid-area:1/1;place-self:center;z-index:1;margin:0.5rem;padding:0.5rem 1rem;border-radius:0.5rem;background:var(--background-color);color:var(--text-color)}
 .asset-explorer .asset-actions .asset-download[hidden]{display:inline !important}
 
 @media (max-width: 62.5em) {
