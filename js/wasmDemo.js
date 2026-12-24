@@ -22,7 +22,7 @@
         var record = records.get(container);
         if (!record) {
             record = { generation: 0, navigationTimer: null, readinessTimer: null, viewport: null, deferred: false,
-                abort: null, frame: null, navigationStarted: false, documentLoaded: false,
+                abort: null, navigationStarted: false, documentLoaded: false,
                 focusIntent: false, focusRevision: 0, hinted: false, hintTimer: null };
             records.set(container, record);
         }
@@ -89,7 +89,6 @@
         cancelPending(container);
         replaceFrame(container);
         container.dataset.wasmState = "error";
-        container.classList.remove("wasm-loaded");
         container.classList.add("wasm-error");
         setFrameVisibility(container, false);
         setStatus(container, detail, true, true);
@@ -154,13 +153,11 @@
         if (canvas) canvas.focus();
     }
 
-    function markLoaded(container, generation) {
+    function markLoaded(container) {
         var record = getRecord(container);
-        if (generation !== undefined && generation !== record.generation) return;
         if (container.dataset.wasmState !== "loading") return;
         container.dataset.wasmState = "loaded";
         container.classList.remove("wasm-error");
-        container.classList.add("wasm-loaded");
         setFrameVisibility(container, true);
         setStatus(container, "", false, false);
         setOverlay(container, false);
@@ -178,23 +175,13 @@
         var oldFrame = container.querySelector(".wasm-iframe");
         if (!oldFrame) return null;
         var replacement = oldFrame.cloneNode(false);
-        replacement.removeAttribute("srcdoc");
         replacement.setAttribute("src", "about:blank");
         oldFrame.replaceWith(replacement);
         var record = getRecord(container);
-        record.frame = replacement;
         record.navigationStarted = false;
         record.documentLoaded = false;
         bindFrame(container, replacement);
         return replacement;
-    }
-
-    function failHttp(container, generation, response) {
-        if (response.status >= 400 && response.status !== 405 && response.status !== 501) {
-            showError(container, null, generation);
-            return true;
-        }
-        return false;
     }
 
     // An embedded document sees the system color scheme, not the page's theme
@@ -243,7 +230,9 @@
         if (abort) options.signal = abort.signal;
         window.fetch(source, options).then(function (response) {
             if (generation !== record.generation || container.dataset.wasmState !== "loading") return;
-            if (!failHttp(container, generation, response)) setFrameSource(record, frame, themedSource(source));
+            // A server that refuses HEAD may still serve the demo.
+            if (response.status >= 400 && response.status !== 405 && response.status !== 501) showError(container, null, generation);
+            else setFrameSource(record, frame, themedSource(source));
         }, function (error) {
             if (generation !== record.generation || container.dataset.wasmState !== "loading" ||
                 (error && error.name === "AbortError")) return;
@@ -269,14 +258,12 @@
         var record = cancelPending(container);
         frame = replaceFrame(container);
         if (!frame) return;
-        record.frame = frame;
         var generation = record.generation;
         record.focusIntent = keyboardInitiated === true;
         record.focusRevision = focusRevision;
         record.hinted = false;
         container.dataset.wasmState = "loading";
         container.classList.remove("wasm-error");
-        container.classList.add("wasm-loaded");
         setFrameVisibility(container, true);
         setStatus(container, "Loading interactive demo…", true, false);
         setOverlay(container, false);
@@ -391,13 +378,10 @@
     }
 
     function bindContainer(container) {
-        if (container.dataset.wasmBound === "true") return;
-        container.dataset.wasmBound = "true";
         var frame = container.querySelector(".wasm-iframe");
         var overlay = container.querySelector(".wasm-overlay");
         if (!frame) return;
         var record = getRecord(container);
-        record.frame = frame;
         bindFrame(container, frame);
 
         if (overlay) {
@@ -419,14 +403,9 @@
         var source = frame.getAttribute("data-src");
         if (container.hasAttribute("data-wasm-autoplay") && source) {
             container.dataset.wasmState = "loading";
-            container.classList.add("wasm-loaded");
             setFrameVisibility(container, true);
             setFrameSource(record, frame, themedSource(source));
-            if (frame.getAttribute("loading") === "lazy") {
-                deferUntilVisible(container, record);
-            } else {
-                startWatchdog(container, record, "navigation");
-            }
+            deferUntilVisible(container, record);
         } else {
             container.dataset.wasmState = "idle";
             setFrameVisibility(container, false);
@@ -457,14 +436,14 @@
             if (data.protocol !== 1 || typeof data.id !== "string" || data.id !== container.getAttribute("data-demo-id")) return;
             if (data.type === "wasm-demo-ready") {
                 if (typeof data.build !== "string" || data.build.trim().length === 0) return;
-                markLoaded(container, getRecord(container).generation);
+                markLoaded(container);
             } else if (data.type === "wasm-demo-error") {
                 var includesBuild = Object.prototype.hasOwnProperty.call(data, "build");
                 var hasBuild = typeof data.build === "string" && data.build.trim().length > 0;
                 if (includesBuild && !hasBuild) return;
                 if (!hasBuild && (data.phase !== "startup" || container.dataset.wasmState !== "loading")) return;
                 var message = typeof data.message === "string" && data.message.trim() ? data.message : null;
-                showError(container, message, getRecord(container).generation);
+                showError(container, message);
             }
         });
     });
