@@ -48,7 +48,7 @@
         </author>
         <link rel="alternate" href="https://andrejorsula.github.io/blog/blender-asteroid/" type="text/html"/>
         <id>https://andrejorsula.github.io/blog/blender-asteroid/</id>
-        <summary type="html">Generate a mesh for Blender.</summary>
+        <summary type="html">Generate a mesh for Blender</summary>
         </entry><entry xml:lang="en">
         <title>Rust Calculator</title>
         <published>2026-02-22T00:00:00+00:00</published>
@@ -58,6 +58,6 @@
         </author>
         <link rel="alternate" href="https://andrejorsula.github.io/blog/wasm-egui/" type="text/html"/>
         <id>https://andrejorsula.github.io/blog/wasm-egui/</id>
-        <summary type="html">Built with egui.</summary>
+        <summary type="html">Built with egui</summary>
         </entry>
 </feed>
