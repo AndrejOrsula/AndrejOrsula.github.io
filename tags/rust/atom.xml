@@ -58,6 +58,6 @@
         </author>
         <link rel="alternate" href="https://andrejorsula.github.io/blog/wasm-egui/" type="text/html"/>
         <id>https://andrejorsula.github.io/blog/wasm-egui/</id>
-        <summary type="html">A browser demo with egui.</summary>
+        <summary type="html">Built with egui.</summary>
         </entry>
 </feed>
