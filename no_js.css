@@ -1,7 +1,8 @@
 /*
   Intentional full override of the pinned theme static/no_js.css at revision
   606f4b28aef052e8a716fe947c0166913731e339, loaded inside <noscript> by
-  templates/partials/header.html. Keeps the theme rule that hides
+  templates/partials/header.html, and by static/js/embeddedFonts.js if a script
+  fails to download. Keeps the theme rule that hides
   JavaScript-only controls (including the mobile menu toggle) and, at the
   collapsible-menu breakpoint of sass/style.scss, shows the navigation links
   as a wrapped row below the title instead of the closed dropdown. The
@@ -9,8 +10,9 @@
   controls), and the asset explorer lists every GLB download, which the
   viewer script otherwise narrows to the current selection. A demo says in place
   of its button why it cannot run: text on the page would enter the search index.
+  The search dialog starts hidden, and one that is open stays if a script fails.
 */
-.js{display:none !important}
+.js:not(.search-modal),.navbar > .nav-navs .nav-tools-row{display:none !important}
 .wasm-container::after{content:"This demo needs JavaScript.";grid-area:1/1;place-self:center;z-index:1;margin:0.5rem;padding:0.5rem 1rem;border-radius:0.5rem;background:var(--background-color);color:var(--text-color)}
 .asset-explorer .asset-actions .asset-download[hidden]{display:inline !important}
 

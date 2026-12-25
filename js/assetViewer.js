@@ -577,10 +577,13 @@
                     self.dispose(scene);
                     return;
                 }
-                self.dispose(self.scene);
+                var previous = self.scene;
+                self.dispose(previous);
                 self.scene = scene;
                 if (self.pendingReset || !self.view) self.resetView();
-                else self.view.distance = Math.min(Math.max(self.view.distance, scene.radius * 0.8), scene.radius * 8);
+                // Another seed may differ in size: it fills the view as much as
+                // the last one did.
+                else self.zoom(previous ? scene.radius / previous.radius : 1);
                 self.pendingReset = false;
                 self.setStatus(label + ": " + scene.vertices.toLocaleString("en") + " vertices, " +
                     scene.triangles.toLocaleString("en") + " triangles.", false);
@@ -588,7 +591,7 @@
             });
         }).catch(function (error) {
             if (generation !== self.generation || (error && error.name === "AbortError")) return;
-            self.setStatus("Could not load " + label + ": " + error.message + ". Select it to retry, or download the GLB file.", true);
+            self.setStatus("Could not load " + label + ": " + error.message.replace(/\.$/, "") + ". Select it to retry, or download the GLB file.", true);
         });
     };
 

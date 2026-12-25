@@ -10,6 +10,30 @@
 (function () {
     "use strict";
 
+    // Deferred scripts run buttons, the menu's first of all. If one fails to
+    // download, show the page as it is without JavaScript, with its links,
+    // rather than leave buttons that do nothing. This script comes before them
+    // all, since Firefox reports a failure at once. It also reports the
+    // downloads that it cancels when the visitor follows a link.
+    var leaving = false;
+    function leave() { leaving = true; }
+    window.addEventListener("beforeunload", leave);
+    // By then every script has arrived or failed, and a page that still listens
+    // may not be kept for the Back button.
+    window.addEventListener("load", function () { window.removeEventListener("beforeunload", leave); });
+    // Without these two, a page misses its copy buttons or its instant filter.
+    var optional = /\/(copyCodeToClipboard|filterCards)\.js/;
+    document.addEventListener("error", function (event) {
+        var script = event.target;
+        if (script.tagName !== "SCRIPT" || !script.defer || optional.test(script.src)) return;
+        if (leaving || document.getElementById("no-js-style")) return;
+        var style = document.createElement("link");
+        style.id = "no-js-style";
+        style.rel = "stylesheet";
+        style.href = new URL("../no_js.css", script.src).href;
+        document.head.appendChild(style);
+    }, true);
+
     if (typeof FontFace !== "function" || !document.fonts) return;
     var prefix = "data:font/woff2;base64,";
     var base64 = /^[A-Za-z0-9+/=]+/;
