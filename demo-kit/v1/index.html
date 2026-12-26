@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Demo kit v1 · Andrej Orsula</title>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <script src="/demo-kit/v1/theme.js"></script>
+    <link rel="stylesheet" href="/demo-kit/v1/tokens.css" />
+    <style>
+        body { margin: 0; line-height: 1.6; overflow-wrap: break-word; }
+        header, main, footer { max-width: 46rem; margin: 0 auto; padding: 1rem min(1.5rem, 7.5vw); }
+        header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 0.75rem; border-bottom: 1px solid var(--demo-border); }
+        header span { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+        footer { border-top: 1px solid var(--demo-border); color: var(--demo-muted); }
+        a { color: var(--demo-accent); }
+        h1, h2 { color: var(--demo-text-strong); line-height: 1.25; }
+        code { font-family: var(--demo-mono); font-size: 0.9em; overflow-wrap: anywhere; }
+        /* Keep API names and punctuation together when they wrap. */
+        .api { display: inline-block; max-width: 100%; }
+        main { container-type: inline-size; }
+        @container (width < 9.5rem) {
+            ol { padding-inline-start: 0; list-style: none; }
+            ol > li::before { content: counter(list-item) ". "; }
+            .panel { margin-inline: calc(-1 * min(1px + min(1rem, 5vw), 1.5rem, 7.5vw)); }
+        }
+        pre { overflow-x: auto; }
+        .panel { background: var(--demo-surface); border: 1px solid var(--demo-border); border-radius: var(--demo-radius); padding: min(1rem, 5vw); }
+        /* Keep button labels inside narrow panels at large text sizes. */
+        button { font: inherit; padding: 0.4rem min(0.9rem, 4.5vw); border: 0; border-radius: var(--demo-radius-control); background: var(--demo-accent); color: var(--demo-on-accent); cursor: pointer; }
+        .muted { color: var(--demo-muted); }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>Demo kit v1</strong>
+        <span><a class="demo-home" href="/">Andrej Orsula</a> <button type="button" class="demo-theme-toggle" data-demo-theme-toggle aria-label="Toggle dark mode" title="Toggle dark/light mode"></button></span>
+    </header>
+    <main>
+        <h1>Add a demo</h1>
+        <h2>Setup</h2>
+        <p>Load in order inside <code>&lt;head&gt;</code>.</p>
+        <pre class="panel"><code>&lt;script src="/demo-kit/v1/theme.js"&gt;&lt;/script&gt;
+&lt;link rel="stylesheet" href="/demo-kit/v1/tokens.css" /&gt;</code></pre>
+        <p>Copy v1 exactly. Use <code>/demo-kit/v2/</code> for breaking changes.</p>
+
+        <h2>Rules</h2>
+        <ol>
+            <li>Use <a href="/demo-kit/v1/tokens.css"><code>--demo-*</code></a> colors for the interface. Primary and selected controls pair <code>--demo-on-accent</code> with <code>--demo-accent</code>. Plots and renders can use any colors.</li>
+            <li>Text uses <code>--demo-font</code>, code and numbers <code>--demo-mono</code>. Round panels with <code>--demo-radius</code> and controls with <code>--demo-radius-control</code>.</li>
+            <li>
+                <p>Theme order is host <code>data-theme</code>, <code>#light</code> or <code>#dark</code>, saved <code>localStorage.theme</code>, then dark.</p>
+                <p>The header toggle hides in embeds. <code>&lt;button type="button" class="demo-theme-toggle" data-demo-theme-toggle aria-label="Toggle dark mode"&gt;&lt;/button&gt;</code></p>
+                <p><span class="api"><code>window.<wbr>demoTheme()</code></span> returns <code>"light"</code> or <code>"dark"</code>. Switch with <span class="api"><code>window.<wbr>demoSetTheme(<wbr>theme)</code></span>. On the window’s <code>demo-theme</code> event, canvas apps read <code>event.detail</code>.</p>
+            </li>
+            <li>Set the background before WebAssembly starts.</li>
+            <li>Link the header to <code>/</code> and footer to <code>/demos/</code>. <code>demo-home</code> hides both in embeds.</li>
+            <li>Show “Loading ‹demo›…”. On failure, pair “The ‹demo› is unavailable right now.” with one next step.</li>
+            <li>Keep focus visible and fit the page at 390&nbsp;px.</li>
+            <li>Use <code>/img/favicon.svg</code>, light 1200×630 social cards and WebPs cropped to each theme’s frame.</li>
+        </ol>
+
+        <h2>Example</h2>
+        <div class="panel">
+            <p><span class="muted">Muted text</span> on <code>--demo-surface</code>.</p>
+            <button type="button">Start</button>
+        </div>
+    </main>
+    <footer>
+        <a class="demo-home" href="/demos/">More demos</a>
+    </footer>
+</body>
+</html>
