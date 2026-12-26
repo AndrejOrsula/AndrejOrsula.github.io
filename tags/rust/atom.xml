@@ -40,7 +40,7 @@
     
     
     <updated>2026-12-07T00:00:00+00:00</updated><id>https://andrejorsula.github.io/tags/rust/atom.xml</id><entry xml:lang="en">
-        <title>Shape an Asteroid</title>
+        <title>Shape an asteroid</title>
         <published>2026-10-04T00:00:00+00:00</published>
         <updated>2026-12-07T00:00:00+00:00</updated>
         <author>
@@ -50,7 +50,7 @@
         <id>https://andrejorsula.github.io/blog/blender-asteroid/</id>
         <summary type="html">Generate a mesh for Blender</summary>
         </entry><entry xml:lang="en">
-        <title>Rust Calculator</title>
+        <title>Rust calculator</title>
         <published>2026-02-22T00:00:00+00:00</published>
         <updated>2026-10-14T00:00:00+00:00</updated>
         <author>
