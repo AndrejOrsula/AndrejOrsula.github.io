@@ -49,9 +49,13 @@
         if (isOpen() && next && !nav.contains(next) && !inSearchModal(next)) setOpen(false, false);
     });
 
-    // Escape inside the search modal closes only the modal.
+    // While the search modal is open, Escape closes only the modal, even after
+    // a click on its text has left the focus on the body. The search script
+    // runs later, so the modal is still open here.
     document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && isOpen() && !inSearchModal(e.target)) setOpen(false, true);
+        var modal = document.getElementById("searchModal");
+        if (modal && modal.style.display === "block") return;
+        if (e.key === "Escape" && isOpen()) setOpen(false, true);
     });
 
     var sb = nav.querySelector(".search-icon");

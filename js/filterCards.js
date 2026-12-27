@@ -94,7 +94,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('popstate', () => {
-        setActiveFilter(getFilterFromHash(), false);
+        const filter = getFilterFromHash();
+        // "Skip to content" and heading anchors change the hash too, but
+        // choose no filter.
+        if (filter === 'all' && window.location.hash) return;
+        setActiveFilter(filter, false);
     });
 
     const initialFilter = getFilterFromHash();

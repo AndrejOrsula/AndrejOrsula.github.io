@@ -25,8 +25,15 @@
     var optional = /\/(copyCodeToClipboard|filterCards)\.js/;
     document.addEventListener("error", function (event) {
         var script = event.target;
-        if (script.tagName !== "SCRIPT" || !script.defer || optional.test(script.src)) return;
-        if (leaving || document.getElementById("no-js-style")) return;
+        if (script.tagName !== "SCRIPT" || leaving) return;
+        // Only the footer's email link needs this one.
+        if (/\/decodeMail\.min\.js/.test(script.src)) {
+            document.querySelectorAll("[data-encoded-email]").forEach(function (link) {
+                link.parentElement.style.display = "none";
+            });
+            return;
+        }
+        if (!script.defer || optional.test(script.src) || document.getElementById("no-js-style")) return;
         var style = document.createElement("link");
         style.id = "no-js-style";
         style.rel = "stylesheet";

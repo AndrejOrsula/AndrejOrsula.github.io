@@ -347,7 +347,11 @@
     function bindFrame(container, frame) {
         frame.addEventListener("load", function () {
             if (frame !== container.querySelector(".wasm-iframe")) return;
-            if (isRequestedDocumentLoaded(frame)) guardKeyboard(container, frame);
+            if (isRequestedDocumentLoaded(frame)) {
+                guardKeyboard(container, frame);
+                // The visitor may have switched the theme during the download.
+                syncThemes();
+            }
             var record = getRecord(container);
             if (container.dataset.wasmState !== "loading") return;
             if (!record.navigationStarted || !isRequestedDocumentLoaded(frame) || record.documentLoaded) return;
